@@ -1,0 +1,1582 @@
+﻿<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merc Phone Scanner</title>
+  <meta name="description" content="Phone-only scanner za Total Battle Mercenary Exchange koordinate.">
+  <meta name="theme-color" content="#135f53">
+  <link rel="manifest" href="merc-phone-manifest.webmanifest">
+  <style>
+    :root {
+      --bg: #f4f6f3;
+      --panel: #ffffff;
+      --panel-2: #edf2ee;
+      --ink: #151917;
+      --muted: #607069;
+      --line: #d5e0da;
+      --green: #135f53;
+      --blue: #285f9f;
+      --amber: #b45f19;
+      --red: #a72f3e;
+      --purple: #6f3f91;
+      --shadow: 0 18px 48px rgba(21, 25, 23, 0.12);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(19, 95, 83, 0.1), transparent 360px),
+        var(--bg);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1280px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 18px 0 34px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius);
+      color: #fff;
+      background: var(--green);
+      box-shadow: 0 12px 28px rgba(19, 95, 83, 0.24);
+    }
+
+    .mark svg,
+    .btn svg,
+    .icon svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 4px;
+      font-size: clamp(1.42rem, 4vw, 2.18rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.38;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: var(--radius);
+      color: #fff;
+      background: var(--ink);
+      font-weight: 780;
+      white-space: nowrap;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(21, 25, 23, 0.14);
+    }
+
+    .btn.primary {
+      background: var(--green);
+    }
+
+    .btn.blue {
+      background: var(--blue);
+    }
+
+    .btn.light {
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .btn.warn {
+      color: var(--amber);
+      background: #fff6ed;
+      border: 1px solid #e8ccaa;
+    }
+
+    .btn.purple {
+      background: var(--purple);
+    }
+
+    .notice {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 11px;
+      margin-bottom: 14px;
+      padding: 13px;
+      border: 1px solid #c9ded6;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 12px 30px rgba(21, 25, 23, 0.06);
+    }
+
+    .notice .icon {
+      color: var(--green);
+    }
+
+    .notice strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .notice span {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .side {
+      display: grid;
+      gap: 14px;
+      position: sticky;
+      top: 12px;
+    }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 55px;
+      padding: 14px 15px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.74);
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+
+    .panel-body {
+      padding: 15px;
+    }
+
+    .form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      color: #313b36;
+      font-size: 0.82rem;
+      font-weight: 780;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 41px;
+      padding: 10px 11px;
+      border: 1px solid #cbd8d1;
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(19, 95, 83, 0.14);
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .three {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.35;
+    }
+
+    .check-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+    }
+
+    .drop {
+      display: grid;
+      place-items: center;
+      min-height: 132px;
+      padding: 16px;
+      border: 1px dashed #9ab0a6;
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--muted);
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .drop strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .drop input {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 12px;
+      padding: 9px;
+      border: 1px solid #cbd8d1;
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      min-height: 460px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #0d120f;
+      box-shadow: var(--shadow);
+    }
+
+    .live-preview {
+      width: 100%;
+      max-height: 140px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #111;
+      display: none;
+    }
+
+    .zoom-panel {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(21, 25, 23, 0.08);
+    }
+
+    .zoom-panel canvas {
+      width: 220px;
+      height: 220px;
+      border-radius: var(--radius);
+      background: #111;
+      image-rendering: pixelated;
+    }
+
+    .zoom-panel strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+
+    .zoom-panel p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.92rem;
+    }
+
+    canvas {
+      display: block;
+      max-width: none;
+      background: #111;
+    }
+
+    .empty-canvas {
+      display: grid;
+      place-items: center;
+      min-height: 460px;
+      padding: 28px;
+      color: rgba(255, 255, 255, 0.72);
+      text-align: center;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      min-height: 84px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .stat span {
+      color: var(--muted);
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 820;
+      text-transform: uppercase;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 10px;
+      font-size: clamp(1.1rem, 2.6vw, 1.7rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .results {
+      display: grid;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .result {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 80px 92px;
+      gap: 10px;
+      align-items: center;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .result.best {
+      border-color: #98c7ba;
+      background: #f5fffb;
+    }
+
+    .result strong {
+      display: block;
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result span {
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.35;
+    }
+
+    .score {
+      display: grid;
+      place-items: center;
+      min-height: 56px;
+      border-radius: var(--radius);
+      color: var(--green);
+      background: var(--panel-2);
+      font-weight: 850;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      color: var(--blue);
+      background: #e5eff9;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: min(430px, calc(100% - 36px));
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      color: #fff;
+      background: var(--ink);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+      z-index: 30;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1050px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        width: min(100% - 18px, 1280px);
+        padding-top: 10px;
+      }
+
+      .topbar,
+      .toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .toolbar .group,
+      .toolbar .btn {
+        width: 100%;
+      }
+
+      .two,
+      .three,
+      .stats,
+      .result {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-wrap,
+      .empty-canvas {
+        min-height: 360px;
+      }
+
+      .zoom-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .zoom-panel canvas {
+        width: 100%;
+        max-width: 260px;
+        height: auto;
+        aspect-ratio: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>Merc Phone Scanner</h1>
+          <p class="subtitle">Traženje Merc Exchange ikonice iz galerije ili kamere telefona</p>
+        </div>
+      </div>
+      <button class="btn light" id="resetBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-3-6.7"></path>
+          <path d="M21 3v6h-6"></path>
+        </svg>
+        Reset
+      </button>
+    </header>
+
+    <div class="notice">
+      <span class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 16v-4"></path>
+          <path d="M12 8h.01"></path>
+        </svg>
+      </span>
+      <span>
+        <strong>Radi iz memorije telefona ili sa cloud linka.</strong>
+        Ubaci screenshot iz galerije ili slikaj mapu kamerom. Merc template je već ugrađen, bez računara i bez iste Wi-Fi mreže.
+      </span>
+    </div>
+
+    <section class="layout">
+      <aside class="side">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Slike</h2>
+          </div>
+          <div class="panel-body form">
+            <label class="drop">
+              <span><strong>Izaberi sliku mape</strong>Screenshot iz galerije ili fajlova na telefonu</span>
+              <input id="screenshotInput" type="file" accept="image/png,image/jpeg,image/webp">
+            </label>
+
+            <label class="drop">
+              <span><strong>Slikaj mapu kamerom</strong>Otvara zadnju kameru i ubacuje fotografiju za skeniranje</span>
+              <input id="cameraPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+            </label>
+
+            <label class="drop">
+              <span><strong>Promeni Merc template</strong>Opcionalno, samo ako ugrađeni template nije dovoljno tačan</span>
+              <input id="templateInput" type="file" accept="image/png,image/jpeg,image/webp">
+            </label>
+
+            <p class="hint">Za potpuno offline korišćenje prebaci ovaj HTML fajl na telefon i otvori ga iz memorije. Cloud link radi nezavisno od računara, ali traži internet.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Kamera i alarm</h2>
+          </div>
+          <div class="panel-body form">
+            <video class="live-preview" id="liveVideo" muted playsinline></video>
+            <div class="two">
+              <button class="btn purple" id="startLiveBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                  <path d="M8 21h8"></path>
+                  <path d="M12 17v4"></path>
+                </svg>
+                Live ekran
+              </button>
+              <button class="btn blue" id="startCameraBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                  <circle cx="12" cy="13" r="3"></circle>
+                </svg>
+                Start kamera
+              </button>
+            </div>
+            <div class="two">
+              <button class="btn warn" id="stopLiveBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="6" y="6" width="12" height="12" rx="1"></rect>
+                </svg>
+                Stop
+              </button>
+              <button class="btn light" id="testAlertBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+                  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path>
+                </svg>
+                Test alarm
+              </button>
+            </div>
+            <div class="two">
+              <div class="field">
+                <label for="liveSeconds">Scan interval sekundi</label>
+                <input id="liveSeconds" type="number" min="2" max="60" step="1" value="5">
+              </div>
+              <div class="field">
+                <label for="liveStatus">Live status</label>
+                <input id="liveStatus" type="text" value="nije pokrenuto" readonly>
+              </div>
+            </div>
+            <label class="check-row">
+              <input id="autoExportLive" type="checkbox">
+              Auto exportuj pronađene koordinate u lokalni planner format
+            </label>
+            <label class="check-row">
+              <input id="autoStopFound" type="checkbox" checked>
+              Zaustavi live kada nađe kandidata
+            </label>
+            <label class="check-row">
+              <input id="beepOnFound" type="checkbox" checked>
+              Pusti zvuk kada nađe kandidata
+            </label>
+            <label class="check-row">
+              <input id="vibrateOnFound" type="checkbox" checked>
+              Vibriraj na telefonu kada nađe kandidata
+            </label>
+            <p class="hint">Lokalni fajl: koristi “Slikaj mapu kamerom”. Neprekidni “Start kamera” radi kada browser dozvoli kameru, najčešće sa HTTPS/cloud linka. Android browser ne može da čita ekran druge aplikacije.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Kalibracija koordinata</h2>
+          </div>
+          <div class="panel-body form">
+            <div class="three">
+              <div class="field">
+                <label for="kingdom">K</label>
+                <input id="kingdom" type="number" min="1" step="1" value="160">
+              </div>
+              <div class="field">
+                <label for="knownX">Poznato X</label>
+                <input id="knownX" type="number" step="1" value="500">
+              </div>
+              <div class="field">
+                <label for="knownY">Poznato Y</label>
+                <input id="knownY" type="number" step="1" value="500">
+              </div>
+            </div>
+
+            <div class="two">
+              <div class="field">
+                <label for="anchorX">Piksel X</label>
+                <input id="anchorX" type="number" step="1" value="0">
+              </div>
+              <div class="field">
+                <label for="anchorY">Piksel Y</label>
+                <input id="anchorY" type="number" step="1" value="0">
+              </div>
+            </div>
+
+            <div class="two">
+              <div class="field">
+                <label for="pxPerTile">Piksela po polju</label>
+                <input id="pxPerTile" type="number" min="0.1" step="0.1" value="22">
+              </div>
+              <div class="field">
+                <label for="scanStep">Scan korak</label>
+                <input id="scanStep" type="number" min="2" max="16" step="1" value="5">
+              </div>
+            </div>
+
+            <div class="two">
+              <div class="field">
+                <label for="templateSize">Template px</label>
+                <input id="templateSize" type="number" min="18" max="72" step="2" value="34">
+              </div>
+              <div class="field">
+                <label for="threshold">Prag sličnosti</label>
+                <input id="threshold" type="number" min="0.1" max="0.99" step="0.01" value="0.72">
+              </div>
+            </div>
+
+            <label class="check-row">
+              <input id="yDown" type="checkbox" checked>
+              Y koordinata raste nadole na slici
+            </label>
+
+            <button class="btn light" id="pickAnchorBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2v20"></path>
+                <path d="M2 12h20"></path>
+              </svg>
+              Klikni poznatu tačku
+            </button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Kako da dobiješ tačnije</h2>
+          </div>
+          <div class="panel-body">
+            <p class="hint">1. Na mapi izaberi jednu tačku kojoj znaš X/Y. Unesi te koordinate.</p>
+            <p class="hint">2. Klikni “Klikni poznatu tačku”, pa klikni tu tačku na slici.</p>
+            <p class="hint">3. Ako su rezultati pomereni, koriguj “piksela po polju”. Veća vrednost znači manje pomeranje koordinata za isti pixel offset.</p>
+          </div>
+        </section>
+      </aside>
+
+      <section>
+        <div class="stats">
+          <div class="stat">
+            <span>Screenshot</span>
+            <strong id="imageStat">-</strong>
+          </div>
+          <div class="stat">
+            <span>Template</span>
+            <strong id="templateStat">-</strong>
+          </div>
+          <div class="stat">
+            <span>Kandidati</span>
+            <strong id="candidateStat">0</strong>
+          </div>
+          <div class="stat">
+            <span>Najbolji score</span>
+            <strong id="bestScoreStat">-</strong>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="group">
+            <button class="btn primary" id="scanBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              Skeniraj sliku
+            </button>
+            <button class="btn light" id="copyAllBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+              </svg>
+              Kopiraj sve
+            </button>
+          </div>
+          <div class="group">
+            <button class="btn blue" id="exportPlannerBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <path d="M7 10l5 5 5-5"></path>
+                <path d="M12 15V3"></path>
+              </svg>
+              Export za planner
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="empty-canvas" id="emptyCanvas">Ubaci screenshot da se prikaže mapa.</div>
+          <canvas id="canvas"></canvas>
+        </div>
+
+        <div class="zoom-panel" id="zoomPanel">
+          <canvas id="zoomCanvas" width="220" height="220"></canvas>
+          <div>
+            <strong id="zoomTitle">Zoom nalaza</strong>
+            <p id="zoomText">Kada scanner pronađe kandidata, ovde će se prikazati uvećan isečak i približne koordinate.</p>
+          </div>
+        </div>
+
+        <div class="results" id="results"></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const screenshotInput = document.querySelector("#screenshotInput");
+    const cameraPhotoInput = document.querySelector("#cameraPhotoInput");
+    const templateInput = document.querySelector("#templateInput");
+    const canvas = document.querySelector("#canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const emptyCanvas = document.querySelector("#emptyCanvas");
+    const resultsEl = document.querySelector("#results");
+    const scanBtn = document.querySelector("#scanBtn");
+    const copyAllBtn = document.querySelector("#copyAllBtn");
+    const exportPlannerBtn = document.querySelector("#exportPlannerBtn");
+    const resetBtn = document.querySelector("#resetBtn");
+    const pickAnchorBtn = document.querySelector("#pickAnchorBtn");
+    const startLiveBtn = document.querySelector("#startLiveBtn");
+    const startCameraBtn = document.querySelector("#startCameraBtn");
+    const stopLiveBtn = document.querySelector("#stopLiveBtn");
+    const testAlertBtn = document.querySelector("#testAlertBtn");
+    const liveVideo = document.querySelector("#liveVideo");
+    const liveStatus = document.querySelector("#liveStatus");
+    const zoomCanvas = document.querySelector("#zoomCanvas");
+    const zoomCtx = zoomCanvas.getContext("2d");
+    const zoomTitle = document.querySelector("#zoomTitle");
+    const zoomText = document.querySelector("#zoomText");
+    const toast = document.querySelector("#toast");
+    const BUILTIN_TEMPLATE_SRC = "data:image/png;base64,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";
+
+    const fields = {
+      kingdom: document.querySelector("#kingdom"),
+      knownX: document.querySelector("#knownX"),
+      knownY: document.querySelector("#knownY"),
+      anchorX: document.querySelector("#anchorX"),
+      anchorY: document.querySelector("#anchorY"),
+      pxPerTile: document.querySelector("#pxPerTile"),
+      scanStep: document.querySelector("#scanStep"),
+      templateSize: document.querySelector("#templateSize"),
+      threshold: document.querySelector("#threshold"),
+      yDown: document.querySelector("#yDown"),
+      liveSeconds: document.querySelector("#liveSeconds"),
+      autoExportLive: document.querySelector("#autoExportLive"),
+      autoStopFound: document.querySelector("#autoStopFound"),
+      beepOnFound: document.querySelector("#beepOnFound"),
+      vibrateOnFound: document.querySelector("#vibrateOnFound")
+    };
+
+    let screenshotImage = null;
+    let templateImage = null;
+    let screenshotName = "";
+    let templateName = "";
+    let candidates = [];
+    let pickingAnchor = false;
+    let viewScale = 1;
+    let liveStream = null;
+    let liveTimer = null;
+    let lastAutoExportAt = 0;
+    let foundInLive = false;
+
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || isUnsupportedImageFile(file)) {
+          reject(new Error("unsupported-format"));
+          return;
+        }
+
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => {
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          if (!getImageWidth(img) || !getImageHeight(img)) {
+            reject(new Error("empty-image"));
+            return;
+          }
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("decode-failed"));
+        };
+        img.src = url;
+      });
+    }
+
+    function loadImageFromSrc(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function loadBuiltinTemplate(showMessage = false) {
+      try {
+        templateImage = await loadImageFromSrc(BUILTIN_TEMPLATE_SRC);
+        templateName = "ugrađen Merc template";
+        renderStats();
+        if (showMessage) showToast("Ugrađen Merc template je aktivan.");
+      } catch {
+        templateImage = null;
+        templateName = "";
+        renderStats();
+        if (showMessage) showToast("Ugrađeni template nije učitan. Ubaci template ručno.");
+      }
+    }
+
+    async function handleScreenshot(file) {
+      try {
+        showToast("Učitavam sliku...");
+        setCanvasMessage("Učitavam sliku...");
+        const image = await loadImageFromFile(file);
+        screenshotImage = image;
+        screenshotName = file.name || "slika";
+        drawScreenshot();
+        if (!Number(fields.anchorX.value) && !Number(fields.anchorY.value)) {
+          fields.anchorX.value = Math.round(canvas.width / 2);
+          fields.anchorY.value = Math.round(canvas.height / 2);
+        }
+        candidates = [];
+        renderStats();
+        renderResults();
+        showToast("Slika je učitana.");
+      } catch (error) {
+        screenshotImage = null;
+        screenshotName = "";
+        candidates = [];
+        canvas.width = 0;
+        canvas.height = 0;
+        canvas.style.display = "none";
+        setCanvasMessage(imageLoadErrorMessage(file, error));
+        renderStats();
+        renderResults();
+      }
+    }
+
+    async function handleTemplate(file) {
+      try {
+        showToast("Učitavam template...");
+        templateImage = await loadImageFromFile(file);
+        templateName = file.name || "ručni template";
+        renderStats();
+        showToast("Template ikonice je učitan.");
+      } catch (error) {
+        await loadBuiltinTemplate(false);
+        showToast(imageLoadErrorMessage(file, error));
+      }
+    }
+
+    function drawScreenshot() {
+      if (!screenshotImage) return;
+      const maxWidth = 1500;
+      const sourceWidth = getImageWidth(screenshotImage);
+      const sourceHeight = getImageHeight(screenshotImage);
+      viewScale = Math.min(1, maxWidth / sourceWidth);
+      canvas.width = Math.round(sourceWidth * viewScale);
+      canvas.height = Math.round(sourceHeight * viewScale);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(screenshotImage, 0, 0, canvas.width, canvas.height);
+      emptyCanvas.style.display = "none";
+      canvas.style.display = "block";
+      drawOverlays();
+    }
+
+    function drawOverlays() {
+      if (!screenshotImage) return;
+      ctx.drawImage(screenshotImage, 0, 0, canvas.width, canvas.height);
+
+      const anchor = getAnchor();
+      ctx.save();
+      ctx.strokeStyle = "#e67645";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(anchor.x - 14, anchor.y);
+      ctx.lineTo(anchor.x + 14, anchor.y);
+      ctx.moveTo(anchor.x, anchor.y - 14);
+      ctx.lineTo(anchor.x, anchor.y + 14);
+      ctx.stroke();
+      ctx.fillStyle = "#e67645";
+      ctx.font = "700 13px system-ui";
+      ctx.fillText("anchor", anchor.x + 8, anchor.y - 8);
+
+      candidates.forEach((candidate, index) => {
+        const color = index === 0 ? "#2cff9f" : "#ffd166";
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = index === 0 ? 3 : 2;
+        ctx.strokeRect(candidate.left, candidate.top, candidate.size, candidate.size);
+        ctx.font = "800 13px system-ui";
+        ctx.fillText(String(index + 1), candidate.left + 4, candidate.top + 15);
+      });
+      ctx.restore();
+    }
+
+    function getAnchor() {
+      return {
+        x: Number(fields.anchorX.value) || Math.round(canvas.width / 2),
+        y: Number(fields.anchorY.value) || Math.round(canvas.height / 2)
+      };
+    }
+
+    function getCoordFromPixel(px, py) {
+      const anchor = getAnchor();
+      const pxPerTile = Math.max(0.1, Number(fields.pxPerTile.value) || 1);
+      const dx = (px - anchor.x) / pxPerTile;
+      const dy = (py - anchor.y) / pxPerTile;
+      const ySign = fields.yDown.checked ? 1 : -1;
+      return {
+        k: Math.round(Number(fields.kingdom.value) || 0),
+        x: Math.round((Number(fields.knownX.value) || 0) + dx),
+        y: Math.round((Number(fields.knownY.value) || 0) + dy * ySign)
+      };
+    }
+
+    function getGrayData(sourceCanvas) {
+      const sctx = sourceCanvas.getContext("2d", { willReadFrequently: true });
+      const image = sctx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height);
+      const gray = new Uint8ClampedArray(sourceCanvas.width * sourceCanvas.height);
+      const alpha = new Uint8ClampedArray(sourceCanvas.width * sourceCanvas.height);
+      for (let i = 0, j = 0; i < image.data.length; i += 4, j += 1) {
+        gray[j] = image.data[i] * 0.299 + image.data[i + 1] * 0.587 + image.data[i + 2] * 0.114;
+        alpha[j] = image.data[i + 3];
+      }
+      return { gray, alpha, width: sourceCanvas.width, height: sourceCanvas.height };
+    }
+
+    function buildTemplate(size) {
+      const tCanvas = document.createElement("canvas");
+      tCanvas.width = size;
+      tCanvas.height = size;
+      const tctx = tCanvas.getContext("2d", { willReadFrequently: true });
+      tctx.drawImage(templateImage, 0, 0, size, size);
+      return getGrayData(tCanvas);
+    }
+
+    function scan() {
+      return runScan(false);
+    }
+
+    function runScan(silent) {
+      if (!screenshotImage) {
+        if (!silent) showToast("Prvo ubaci screenshot.");
+        return;
+      }
+      if (!templateImage) {
+        if (!silent) showToast("Template se još učitava ili nije dostupan.");
+        return;
+      }
+
+      drawScreenshot();
+      const size = clamp(Number(fields.templateSize.value) || 34, 18, 72);
+      const step = clamp(Number(fields.scanStep.value) || 5, 2, 16);
+      const threshold = clamp(Number(fields.threshold.value) || 0.72, 0.1, 0.99);
+      const sampleStride = size > 44 ? 3 : 2;
+      const screenshotData = getGrayData(canvas);
+      const templateData = buildTemplate(size);
+      const raw = [];
+
+      for (let y = 0; y <= screenshotData.height - size; y += step) {
+        for (let x = 0; x <= screenshotData.width - size; x += step) {
+          let diff = 0;
+          let samples = 0;
+          for (let ty = 0; ty < size; ty += sampleStride) {
+            const srcRow = (y + ty) * screenshotData.width + x;
+            const tplRow = ty * size;
+            for (let tx = 0; tx < size; tx += sampleStride) {
+              if (templateData.alpha[tplRow + tx] < 40) continue;
+              diff += Math.abs(screenshotData.gray[srcRow + tx] - templateData.gray[tplRow + tx]);
+              samples += 1;
+            }
+          }
+          if (samples < 20) continue;
+          const similarity = 1 - diff / (samples * 255);
+          if (similarity >= threshold) {
+            raw.push({
+              left: x,
+              top: y,
+              centerX: x + size / 2,
+              centerY: y + size / 2,
+              size,
+              score: similarity
+            });
+          }
+        }
+      }
+
+      raw.sort((a, b) => b.score - a.score);
+      candidates = nonMaxSuppress(raw, Math.max(size * 0.75, 22)).slice(0, 30).map((candidate) => {
+        const coord = getCoordFromPixel(candidate.centerX, candidate.centerY);
+        return Object.assign(candidate, coord);
+      });
+
+      drawOverlays();
+      renderStats();
+      renderResults();
+      renderZoom();
+      if (!silent) showToast(candidates.length ? `Nađeno kandidata: ${candidates.length}` : "Nema kandidata. Spusti prag ili proveri template.");
+      return candidates;
+    }
+
+    async function startLive() {
+      if (!templateImage) {
+        showToast("Template se još učitava ili nije dostupan.");
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        showToast("Browser ne podržava live screen capture. Probaj Chrome/Edge preko HTTPS ili localhost.");
+        return;
+      }
+
+      try {
+        liveStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 2 },
+          audio: false
+        });
+        liveVideo.srcObject = liveStream;
+        liveVideo.style.display = "block";
+        await liveVideo.play();
+        liveStatus.value = "pokrenuto";
+        liveStream.getVideoTracks()[0].addEventListener("ended", stopLive);
+        foundInLive = false;
+        captureLiveFrame();
+        clearInterval(liveTimer);
+        liveTimer = setInterval(captureLiveFrame, Math.max(2, Number(fields.liveSeconds.value) || 5) * 1000);
+        showToast("Live scanner je pokrenut.");
+      } catch {
+        liveStatus.value = "nije dozvoljeno";
+        showToast("Nije odobreno deljenje ekrana.");
+      }
+    }
+
+    async function startCamera() {
+      if (!templateImage) {
+        showToast("Template se još učitava ili nije dostupan.");
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Browser ne podržava kameru.");
+        return;
+      }
+
+      try {
+        liveStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+        liveVideo.srcObject = liveStream;
+        liveVideo.style.display = "block";
+        await liveVideo.play();
+        liveStatus.value = "kamera pokrenuta";
+        foundInLive = false;
+        captureLiveFrame();
+        clearInterval(liveTimer);
+        liveTimer = setInterval(captureLiveFrame, Math.max(2, Number(fields.liveSeconds.value) || 5) * 1000);
+        showToast("Kamera scanner je pokrenut.");
+      } catch {
+        liveStatus.value = "kamera nije dozvoljena";
+        showToast("Nije odobren pristup kameri.");
+      }
+    }
+
+    function stopLive() {
+      clearInterval(liveTimer);
+      liveTimer = null;
+      if (liveStream) {
+        liveStream.getTracks().forEach((track) => track.stop());
+      }
+      liveStream = null;
+      liveVideo.srcObject = null;
+      liveVideo.style.display = "none";
+      liveStatus.value = "zaustavljeno";
+    }
+
+    function captureLiveFrame() {
+      if (!liveVideo.videoWidth || !liveVideo.videoHeight) return;
+      const frameCanvas = document.createElement("canvas");
+      frameCanvas.width = liveVideo.videoWidth;
+      frameCanvas.height = liveVideo.videoHeight;
+      frameCanvas.getContext("2d").drawImage(liveVideo, 0, 0);
+
+      const img = new Image();
+      img.onload = () => {
+        screenshotImage = img;
+        screenshotName = "live-screen";
+        drawScreenshot();
+        runScan(true);
+        const best = candidates[0] ? `${Math.round(candidates[0].score * 100)}%` : "-";
+        liveStatus.value = `${new Date().toLocaleTimeString("sr-RS", { hour: "2-digit", minute: "2-digit", second: "2-digit" })} · ${candidates.length} · best ${best}`;
+        maybeAutoExportLive();
+        if (candidates.length && !foundInLive) {
+          foundInLive = true;
+          notifyFound();
+          if (fields.autoStopFound.checked) {
+            stopLive();
+            liveStatus.value = `nađeno · stop · best ${best}`;
+            showToast("Kandidat je pronađen i live scanner je zaustavljen.");
+          }
+        }
+      };
+      img.src = frameCanvas.toDataURL("image/png");
+    }
+
+    function notifyFound() {
+      if (fields.beepOnFound.checked) beep();
+      if (fields.vibrateOnFound.checked && navigator.vibrate) {
+        navigator.vibrate([180, 80, 180, 80, 320]);
+      }
+    }
+
+    function maybeAutoExportLive() {
+      if (!fields.autoExportLive.checked || !candidates.length) return;
+      const now = Date.now();
+      if (now - lastAutoExportAt < 30000) return;
+      lastAutoExportAt = now;
+      localStorage.setItem("tb-merc-live-last-scan", JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        exchanges: candidates.map((candidate) => ({
+          kingdom: candidate.k,
+          x: candidate.x,
+          y: candidate.y,
+          progress: 0,
+          visitors: 0,
+          source: "live screen scanner",
+          lastSeen: new Date().toISOString(),
+          verified: false,
+          offers: [],
+          note: `live score ${Math.round(candidate.score * 100)}%, pixel ${Math.round(candidate.centerX)}:${Math.round(candidate.centerY)}`
+        }))
+      }));
+    }
+
+    function beep() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audio = new AudioContext();
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = 880;
+        gain.gain.setValueAtTime(0.001, audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.22, audio.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.28);
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+        oscillator.start();
+        oscillator.stop(audio.currentTime + 0.3);
+      } catch {
+        // Browser može blokirati zvuk; scanner nastavlja normalno.
+      }
+    }
+
+    function nonMaxSuppress(items, minDistance) {
+      const picked = [];
+      items.forEach((item) => {
+        const tooClose = picked.some((pickedItem) => {
+          const dx = item.centerX - pickedItem.centerX;
+          const dy = item.centerY - pickedItem.centerY;
+          return Math.sqrt(dx * dx + dy * dy) < minDistance;
+        });
+        if (!tooClose) picked.push(item);
+      });
+      return picked;
+    }
+
+    function renderStats() {
+      document.querySelector("#imageStat").textContent = screenshotImage ? `${canvas.width}×${canvas.height}` : "-";
+      document.querySelector("#templateStat").textContent = templateImage ? templateName || "učitan" : "-";
+      document.querySelector("#candidateStat").textContent = candidates.length;
+      document.querySelector("#bestScoreStat").textContent = candidates[0] ? `${Math.round(candidates[0].score * 100)}%` : "-";
+    }
+
+    function renderResults() {
+      if (!candidates.length) {
+        resultsEl.innerHTML = "";
+        renderZoom();
+        return;
+      }
+
+      resultsEl.innerHTML = candidates.map((candidate, index) => `
+        <article class="result ${index === 0 ? "best" : ""}">
+          <div>
+            <strong>${index + 1}. K${escapeHTML(candidate.k)} X:${escapeHTML(candidate.x)} Y:${escapeHTML(candidate.y)}</strong>
+            <span>Pixel ${Math.round(candidate.centerX)}:${Math.round(candidate.centerY)} · box ${candidate.size}px</span>
+          </div>
+          <div class="score">${Math.round(candidate.score * 100)}%</div>
+          <button class="btn light" type="button" data-copy="${index}">Kopiraj</button>
+        </article>
+      `).join("");
+      renderZoom();
+    }
+
+    function renderZoom() {
+      zoomCtx.clearRect(0, 0, zoomCanvas.width, zoomCanvas.height);
+      zoomCtx.fillStyle = "#111";
+      zoomCtx.fillRect(0, 0, zoomCanvas.width, zoomCanvas.height);
+
+      const candidate = candidates[0];
+      if (!candidate || !screenshotImage || !canvas.width) {
+        zoomTitle.textContent = "Zoom nalaza";
+        zoomText.textContent = "Kada scanner pronađe kandidata, ovde će se prikazati uvećan isečak i približne koordinate.";
+        return;
+      }
+
+      const pad = Math.max(candidate.size * 1.2, 44);
+      const sx = clamp(candidate.centerX - pad, 0, canvas.width - 1);
+      const sy = clamp(candidate.centerY - pad, 0, canvas.height - 1);
+      const sw = clamp(pad * 2, 1, canvas.width - sx);
+      const sh = clamp(pad * 2, 1, canvas.height - sy);
+      zoomCtx.imageSmoothingEnabled = false;
+      zoomCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, zoomCanvas.width, zoomCanvas.height);
+      zoomCtx.strokeStyle = "#2cff9f";
+      zoomCtx.lineWidth = 4;
+      zoomCtx.strokeRect(zoomCanvas.width * 0.35, zoomCanvas.height * 0.35, zoomCanvas.width * 0.3, zoomCanvas.height * 0.3);
+      zoomTitle.textContent = `Najbolji kandidat: K${candidate.k} X:${candidate.x} Y:${candidate.y}`;
+      zoomText.textContent = `Score ${Math.round(candidate.score * 100)}%, pixel ${Math.round(candidate.centerX)}:${Math.round(candidate.centerY)}. Ako je promašeno, podigni prag sličnosti ili napravi čistiji crop ikonice.`;
+    }
+
+    function candidatesText() {
+      if (!candidates.length) return "";
+      return candidates.map((candidate, index) => {
+        return `${index + 1}. K${candidate.k} X:${candidate.x} Y:${candidate.y} | score ${Math.round(candidate.score * 100)}% | pixel ${Math.round(candidate.centerX)}:${Math.round(candidate.centerY)}`;
+      }).join("\n");
+    }
+
+    function exportForPlanner() {
+      if (!candidates.length) {
+        showToast("Nema kandidata za export.");
+        return;
+      }
+      const now = new Date().toISOString();
+      const exchanges = candidates.map((candidate) => ({
+        id: `scan-${Date.now()}-${Math.round(candidate.centerX)}-${Math.round(candidate.centerY)}`,
+        kingdom: candidate.k,
+        x: candidate.x,
+        y: candidate.y,
+        progress: 0,
+        visitors: 0,
+        source: `screenshot scan: ${screenshotName || "image"}`,
+        lastSeen: now,
+        verified: false,
+        offers: [],
+        note: `template score ${Math.round(candidate.score * 100)}%, pixel ${Math.round(candidate.centerX)}:${Math.round(candidate.centerY)}`
+      }));
+      const blob = new Blob([JSON.stringify({
+        app: "Total Battle Merc Planner",
+        exportedAt: now,
+        exchanges
+      }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `tb-merc-scan-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast("Export za planner je napravljen.");
+    }
+
+    async function copy(text) {
+      if (!text) {
+        showToast("Nema šta da kopiram.");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+      showToast("Kopirano.");
+    }
+
+    function reset() {
+      screenshotImage = null;
+      stopLive();
+      screenshotName = "";
+      candidates = [];
+      canvas.width = 0;
+      canvas.height = 0;
+      canvas.style.display = "none";
+      setCanvasMessage("Ubaci screenshot da se prikaže mapa.");
+      screenshotInput.value = "";
+      cameraPhotoInput.value = "";
+      templateInput.value = "";
+      loadBuiltinTemplate(false);
+      renderStats();
+      renderResults();
+      renderZoom();
+      showToast("Resetovano. Ugrađen template je aktivan.");
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function getImageWidth(image) {
+      return image.naturalWidth || image.videoWidth || image.width || 0;
+    }
+
+    function getImageHeight(image) {
+      return image.naturalHeight || image.videoHeight || image.height || 0;
+    }
+
+    function setCanvasMessage(message) {
+      emptyCanvas.textContent = message;
+      emptyCanvas.style.display = "grid";
+    }
+
+    function isUnsupportedImageFile(file) {
+      const name = (file.name || "").toLowerCase();
+      const type = (file.type || "").toLowerCase();
+      return type.includes("heic") ||
+        type.includes("heif") ||
+        name.endsWith(".heic") ||
+        name.endsWith(".heif");
+    }
+
+    function imageLoadErrorMessage(file, error) {
+      const name = file && file.name ? ` (${file.name})` : "";
+      const unsupported = error && error.message === "unsupported-format";
+      const message = unsupported
+        ? `Telefon je dao HEIC/HEIF sliku${name}. Isključi HEIF u kameri ili izaberi screenshot/JPG/PNG.`
+        : `Slika ne može da se učita${name}. Probaj screenshot PNG/JPG ili smanji/prebaci sliku iz galerije.`;
+      showToast(message);
+      return message;
+    }
+
+    function escapeHTML(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+
+    screenshotInput.addEventListener("change", (event) => {
+      const [file] = event.target.files;
+      event.target.value = "";
+      if (file) handleScreenshot(file);
+    });
+
+    cameraPhotoInput.addEventListener("change", (event) => {
+      const [file] = event.target.files;
+      event.target.value = "";
+      if (file) handleScreenshot(file);
+    });
+
+    templateInput.addEventListener("change", (event) => {
+      const [file] = event.target.files;
+      event.target.value = "";
+      if (file) handleTemplate(file);
+    });
+
+    scanBtn.addEventListener("click", scan);
+    startLiveBtn.addEventListener("click", startLive);
+    startCameraBtn.addEventListener("click", startCamera);
+    stopLiveBtn.addEventListener("click", stopLive);
+    testAlertBtn.addEventListener("click", () => {
+      notifyFound();
+      showToast("Alarm testiran.");
+    });
+    copyAllBtn.addEventListener("click", () => copy(candidatesText()));
+    exportPlannerBtn.addEventListener("click", exportForPlanner);
+    resetBtn.addEventListener("click", reset);
+
+    pickAnchorBtn.addEventListener("click", () => {
+      if (!screenshotImage) {
+        showToast("Prvo ubaci screenshot.");
+        return;
+      }
+      pickingAnchor = true;
+      showToast("Klikni poznatu tačku na slici.");
+    });
+
+    canvas.addEventListener("click", (event) => {
+      if (!pickingAnchor) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      fields.anchorX.value = Math.round((event.clientX - rect.left) * scaleX);
+      fields.anchorY.value = Math.round((event.clientY - rect.top) * scaleY);
+      pickingAnchor = false;
+      drawOverlays();
+      renderResults();
+      showToast("Anchor tačka je podešena.");
+    });
+
+    resultsEl.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-copy]");
+      if (!button) return;
+      const candidate = candidates[Number(button.dataset.copy)];
+      if (candidate) copy(`K${candidate.k} X:${candidate.x} Y:${candidate.y}`);
+    });
+
+    Object.values(fields).forEach((field) => {
+      field.addEventListener("change", () => {
+        candidates = candidates.map((candidate) => {
+          const coord = getCoordFromPixel(candidate.centerX, candidate.centerY);
+          return Object.assign(candidate, coord);
+        });
+        drawOverlays();
+        renderResults();
+      });
+    });
+
+    canvas.style.display = "none";
+    loadBuiltinTemplate(false);
+    renderStats();
+    renderZoom();
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("merc-phone-sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Merc Phone Scanner",
+  "short_name": "Merc Scanner",
+  "description": "Phone-only Total Battle Mercenary Exchange scanner.",
+  "start_url": "merc-phone-scanner.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f3",
+  "theme_color": "#135f53",
+  "icons": [
+    {
+      "src": "merc-phone-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
